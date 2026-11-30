@@ -12,7 +12,8 @@
  *
  * For each network it injects:
  *   - Android: adapter `implementation` lines into android/app/build.gradle
- *   - iOS:     adapter pods into ios/App/Podfile
+ *   - iOS:     adapter pods into ios/App/Podfile (CocoaPods), or a check that
+ *              the plugin's SPM package traits match (Swift Package Manager)
  *   - iOS:     NSUserTrackingUsageDescription + per-network SKAdNetwork IDs
  *              into Info.plist
  *
@@ -277,6 +278,8 @@ if (runAndroid) {
 // 2. IOS — ios/App/Podfile
 // ==========================================
 const podfilePath = path.join(projectRoot, 'ios', 'App', 'Podfile');
+const spmPackagePath = path.join(projectRoot, 'ios', 'App', 'CapApp-SPM', 'Package.swift');
+const SPM_PACKAGE_NAME = 'CapacitorLevelplayAds';
 if (!runIos) {
   // skip — different platform pass
 } else if (fs.existsSync(podfilePath)) {
@@ -327,8 +330,75 @@ if (!runIos) {
   }
 
   fs.writeFileSync(podfilePath, podfile, 'utf8');
+} else if (fs.existsSync(spmPackagePath)) {
+  checkSpmTraits();
 } else {
-  console.log(`${TAG} ℹ️  iOS platform not found. Skipping Podfile injection.`);
+  console.log(`${TAG} ℹ️  No ios/App/Podfile or ios/App/CapApp-SPM found. Skipping iOS adapter wiring.`);
+}
+
+/** Traits the plugin's own Package.swift declares: one per SPM-capable network, plus CMPs. */
+function readDeclaredTraits() {
+  const pluginManifest = fs.readFileSync(path.join(__dirname, '..', 'Package.swift'), 'utf8');
+
+  return new Set([...pluginManifest.matchAll(/\.trait\(name:\s*"([^"]+)"/g)].map((match) => match[1]));
+}
+
+/** Traits Capacitor wrote for this plugin into CapApp-SPM, or null when it wrote none. */
+function readEnabledTraits(spmManifest) {
+  const line = spmManifest.split('\n').find((entry) => entry.includes(`.package(name: "${SPM_PACKAGE_NAME}"`));
+  const traitsMatch = line && line.match(/traits:\s*\[([^\]]*)\]/);
+
+  if (!traitsMatch) {
+    return null;
+  }
+
+  return traitsMatch[1].split(',').map((trait) => trait.trim().replace(/^"|"$/g, '')).filter(Boolean);
+}
+
+function checkSpmTraits() {
+  const declared = readDeclaredTraits();
+  const spmManifest = fs.readFileSync(spmPackagePath, 'utf8');
+  const required = networks.map((network) => network.key);
+  const problems = [];
+
+  if (useUsercentrics) {
+    required.push('usercentrics');
+  }
+
+  if (useInMobi) {
+    problems.push('consentProvider "inmobi" is not available with Swift Package Manager (InMobi CMP ships no Swift package). Use "usercentrics" or "custom", or stay on CocoaPods.');
+  }
+
+  const unsupported = required.filter((trait) => !declared.has(trait));
+  if (unsupported.length) {
+    problems.push(`no Swift package for: ${unsupported.join(', ')}. Remove them from levelplay.networks or stay on CocoaPods.`);
+  }
+
+  const toolsVersion = (spmManifest.match(/swift-tools-version:\s*([0-9.]+)/) || [])[1] || '0';
+  const [toolsMajor, toolsMinor] = toolsVersion.split('.').map(Number);
+  if (toolsMajor < 6 || (toolsMajor === 6 && (toolsMinor || 0) < 1)) {
+    problems.push(`CapApp-SPM uses swift-tools-version ${toolsVersion}; package traits need 6.1 or later.`);
+  }
+
+  const wanted = required.filter((trait) => declared.has(trait)).sort();
+  const enabled = (readEnabledTraits(spmManifest) || []).slice().sort();
+  if (wanted.join(',') !== enabled.join(',')) {
+    problems.push(`CapApp-SPM enables [${enabled.join(', ')}] but levelplay config needs [${wanted.join(', ')}].`);
+  }
+
+  if (!problems.length) {
+    console.log(`${TAG} ✅ Swift Package Manager traits match: ${wanted.join(', ') || 'none'}`);
+
+    return;
+  }
+
+  const snippet = JSON.stringify({
+    experimental: { ios: { spm: { swiftToolsVersion: '6.1', packageTraits: { 'capacitor-levelplay-ads': wanted } } } },
+  }, null, 2);
+  console.log(`${TAG} ❌ iOS adapters are not wired for Swift Package Manager:`);
+  problems.forEach((problem) => console.log(`${TAG}    - ${problem}`));
+  console.log(`${TAG}    Add this to capacitor.config.json (or the same keys to capacitor.config.ts), then run sync again:\n${snippet}`);
+  process.exitCode = 1;
 }
 
 // ==========================================

@@ -1,39 +1,118 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.1
 import PackageDescription
 
-// CocoaPods is the primary, supported integration path for iOS — it pulls in
-// the Unity LevelPlay SDK via `s.dependency 'IronSourceSDK'` (see the podspec).
-//
-// Swift Package Manager is secondary: Unity publishes the SDK as the
-// branch-based `Unity-Mediation-iAds-Swift-Package`, which is less mature. If
-// you must use SPM, add it to your app and this target's dependencies:
-//
-//   .package(url: "https://github.com/Unity-Technologies/Unity-Mediation-iAds-Swift-Package.git", branch: "main")
-//
-// Without it, the plugin still builds — all SDK code is guarded by
-// `#if canImport(IronSource)` and degrades to no-ops.
+// Mediation adapters are opt-in traits, one per network key of
+// scripts/network-registry.json. Capacitor apps enable them with
+// experimental.ios.spm.packageTraits (see README, "Swift Package Manager").
 let package = Package(
-    name: "CapacitorLevelPlayAds",
+    name: "CapacitorLevelplayAds",
     platforms: [.iOS(.v15)],
     products: [
         .library(
-            name: "CapacitorLevelPlayAds",
+            name: "CapacitorLevelplayAds",
             targets: ["LevelPlayAdsPlugin"])
     ],
+    traits: [
+        .default(enabledTraits: []),
+        .trait(name: "usercentrics", description: "Usercentrics CMP (consentProvider usercentrics)"),
+        .trait(name: "admob", description: "LevelPlay AdMob adapter"),
+        .trait(name: "applovin", description: "LevelPlay AppLovin adapter"),
+        .trait(name: "unityads", description: "LevelPlay UnityAds adapter"),
+        .trait(name: "vungle", description: "LevelPlay Vungle adapter"),
+        .trait(name: "meta", description: "LevelPlay Facebook adapter"),
+        .trait(name: "mintegral", description: "LevelPlay Mintegral adapter"),
+        .trait(name: "pangle", description: "LevelPlay Pangle adapter"),
+        .trait(name: "inmobi", description: "LevelPlay InMobi adapter"),
+        .trait(name: "chartboost", description: "LevelPlay Chartboost adapter"),
+        .trait(name: "fyber", description: "LevelPlay Fyber adapter"),
+        .trait(name: "moloco", description: "LevelPlay Moloco adapter"),
+        .trait(name: "bigo", description: "LevelPlay Bigo adapter"),
+        .trait(name: "hyprmx", description: "LevelPlay HyprMX adapter"),
+        .trait(name: "mobilefuse", description: "LevelPlay MobileFuse adapter"),
+        .trait(name: "aps", description: "LevelPlay APS adapter"),
+        .trait(name: "bidmachine", description: "LevelPlay BidMachine adapter"),
+        .trait(name: "smaato", description: "LevelPlay Smaato adapter"),
+        .trait(name: "verve", description: "LevelPlay Verve adapter"),
+        .trait(name: "ogury", description: "LevelPlay Ogury adapter"),
+        .trait(name: "superawesome", description: "LevelPlay SuperAwesome adapter"),
+        .trait(name: "yandex", description: "LevelPlay Yandex adapter"),
+        .trait(name: "mytarget", description: "LevelPlay MyTarget adapter"),
+        .trait(name: "line", description: "LevelPlay Line adapter"),
+        .trait(name: "pubmatic", description: "LevelPlay PubMatic adapter"),
+        .trait(name: "yso", description: "LevelPlay YSO adapter"),
+        .trait(name: "voodoo", description: "LevelPlay Voodoo adapter")
+    ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
+        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Swift-Package", "9.8.0"..<"10.0.0"),
+        .package(url: "https://bitbucket.org/usercentricscode/usercentrics-spm-ui", "2.26.0"..<"3.0.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-AdMob-Adapter-Swift-Package", exact: "5.20.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-AppLovin-Adapter-Swift-Package", exact: "5.10.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-UnityAds-Adapter-Swift-Package", exact: "5.14.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Vungle-Adapter-Swift-Package", exact: "5.17.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Facebook-Adapter-Swift-Package", exact: "5.6.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Mintegral-Adapter-Swift-Package", exact: "5.23.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Pangle-Adapter-Swift-Package", exact: "5.43.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-InMobi-Adapter-Swift-Package", exact: "5.11.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Chartboost-Adapter-Swift-Package", exact: "5.10.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Fyber-Adapter-Swift-Package", exact: "5.15.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Moloco-Adapter-Swift-Package", exact: "5.22.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Bigo-Adapter-Swift-Package", exact: "5.13.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-HyprMX-Adapter-Swift-Package", exact: "5.6.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-MobileFuse-Adapter-Swift-Package", exact: "5.7.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-APS-Adapter-Swift-Package", exact: "5.14.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-BidMachine-Adapter-Swift-Package", exact: "5.11.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Smaato-Adapter-Swift-Package", exact: "5.7.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Verve-Adapter-Swift-Package", exact: "5.7.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Ogury-Adapter-Swift-Package", exact: "5.10.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-SuperAwesome-Adapter-Swift-Package", exact: "5.3.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Yandex-Adapter-Swift-Package", exact: "5.18.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-MyTarget-Adapter-Swift-Package", exact: "5.13.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Line-Adapter-Swift-Package", exact: "5.9.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-PubMatic-Adapter-Swift-Package", exact: "5.13.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-YSO-Adapter-Swift-Package", exact: "5.2.0"),
+        .package(url: "https://github.com/ironsource-mobile/LevelPlay-Voodoo-Adapter-Swift-Package", exact: "5.9.0")
     ],
     targets: [
         .target(
             name: "LevelPlayAdsPlugin",
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-swift-pm"),
-                .product(name: "Cordova", package: "capacitor-swift-pm")
+                .product(name: "Cordova", package: "capacitor-swift-pm"),
+                .product(name: "UnityMediationSDK", package: "LevelPlay-Swift-Package"),
+                .product(name: "UsercentricsUI", package: "usercentrics-spm-ui", condition: .when(traits: ["usercentrics"])),
+                .product(name: "AdMobAdapter", package: "LevelPlay-AdMob-Adapter-Swift-Package", condition: .when(traits: ["admob"])),
+                .product(name: "AppLovinAdapter", package: "LevelPlay-AppLovin-Adapter-Swift-Package", condition: .when(traits: ["applovin"])),
+                .product(name: "UnityAdsAdapter", package: "LevelPlay-UnityAds-Adapter-Swift-Package", condition: .when(traits: ["unityads"])),
+                .product(name: "VungleAdapter", package: "LevelPlay-Vungle-Adapter-Swift-Package", condition: .when(traits: ["vungle"])),
+                .product(name: "FacebookAdapter", package: "LevelPlay-Facebook-Adapter-Swift-Package", condition: .when(traits: ["meta"])),
+                .product(name: "MintegralAdapter", package: "LevelPlay-Mintegral-Adapter-Swift-Package", condition: .when(traits: ["mintegral"])),
+                .product(name: "PangleAdapter", package: "LevelPlay-Pangle-Adapter-Swift-Package", condition: .when(traits: ["pangle"])),
+                .product(name: "InMobiAdapter", package: "LevelPlay-InMobi-Adapter-Swift-Package", condition: .when(traits: ["inmobi"])),
+                .product(name: "ChartboostAdapter", package: "LevelPlay-Chartboost-Adapter-Swift-Package", condition: .when(traits: ["chartboost"])),
+                .product(name: "FyberAdapter", package: "LevelPlay-Fyber-Adapter-Swift-Package", condition: .when(traits: ["fyber"])),
+                .product(name: "MolocoAdapter", package: "LevelPlay-Moloco-Adapter-Swift-Package", condition: .when(traits: ["moloco"])),
+                .product(name: "BigoAdapter", package: "LevelPlay-Bigo-Adapter-Swift-Package", condition: .when(traits: ["bigo"])),
+                .product(name: "HyprMXAdapter", package: "LevelPlay-HyprMX-Adapter-Swift-Package", condition: .when(traits: ["hyprmx"])),
+                .product(name: "MobileFuseAdapter", package: "LevelPlay-MobileFuse-Adapter-Swift-Package", condition: .when(traits: ["mobilefuse"])),
+                .product(name: "APSAdapter", package: "LevelPlay-APS-Adapter-Swift-Package", condition: .when(traits: ["aps"])),
+                .product(name: "BidMachineAdapter", package: "LevelPlay-BidMachine-Adapter-Swift-Package", condition: .when(traits: ["bidmachine"])),
+                .product(name: "SmaatoAdapter", package: "LevelPlay-Smaato-Adapter-Swift-Package", condition: .when(traits: ["smaato"])),
+                .product(name: "VerveAdapter", package: "LevelPlay-Verve-Adapter-Swift-Package", condition: .when(traits: ["verve"])),
+                .product(name: "OguryAdapter", package: "LevelPlay-Ogury-Adapter-Swift-Package", condition: .when(traits: ["ogury"])),
+                .product(name: "SuperAwesomeAdapter", package: "LevelPlay-SuperAwesome-Adapter-Swift-Package", condition: .when(traits: ["superawesome"])),
+                .product(name: "YandexAdapter", package: "LevelPlay-Yandex-Adapter-Swift-Package", condition: .when(traits: ["yandex"])),
+                .product(name: "MyTargetAdapter", package: "LevelPlay-MyTarget-Adapter-Swift-Package", condition: .when(traits: ["mytarget"])),
+                .product(name: "LineAdapter", package: "LevelPlay-Line-Adapter-Swift-Package", condition: .when(traits: ["line"])),
+                .product(name: "PubMaticAdapter", package: "LevelPlay-PubMatic-Adapter-Swift-Package", condition: .when(traits: ["pubmatic"])),
+                .product(name: "YSOAdapter", package: "LevelPlay-YSO-Adapter-Swift-Package", condition: .when(traits: ["yso"])),
+                .product(name: "VoodooAdapter", package: "LevelPlay-Voodoo-Adapter-Swift-Package", condition: .when(traits: ["voodoo"]))
             ],
             path: "ios/Sources/LevelPlayAdsPlugin"),
         .testTarget(
             name: "LevelPlayAdsPluginTests",
             dependencies: ["LevelPlayAdsPlugin"],
             path: "ios/Tests/LevelPlayAdsPluginTests")
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

@@ -1,6 +1,6 @@
 {
   "name": "capacitor-levelplay-ads",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Unity LevelPlay mediation SDK for Capacitor with banner, interstitial and rewarded ads supported.",
   "main": "dist/plugin.cjs.js",
   "module": "dist/esm/index.js",
@@ -15,6 +15,7 @@
     "android/build.gradle",
     "android/variables.gradle",
     "ios/Sources/",
+    "ios/Tests/",
     "CapacitorLevelplayAds.podspec",
     "Package.swift",
     "scripts/"

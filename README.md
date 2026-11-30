@@ -22,7 +22,7 @@ Ads can be served across every mediated demand source from a single, modular API
 | Component | Platform | Version |
 | :--- | :--- | :--- |
 | **LevelPlay Mediation SDK** | Android | `com.unity3d.ads-mediation:mediation-sdk:9.4.0` |
-| **IronSource SDK** | iOS | `IronSourceSDK` (CocoaPods) |
+| **IronSource SDK** | iOS | `IronSourceSDK` (CocoaPods) or `LevelPlay-Swift-Package` 9.8.0+ (Swift Package Manager) |
 
 ---
 
@@ -217,7 +217,8 @@ without re-showing the dialog.
 
 On every `npx cap sync` the hook injects, for each selected network:
 - Android adapter `implementation` lines into `android/app/build.gradle`
-- iOS adapter pods into `ios/App/Podfile`
+- iOS adapter pods into `ios/App/Podfile` (CocoaPods projects); in Swift Package
+  Manager projects it checks the package traits instead, see below
 - `NSUserTrackingUsageDescription` + per-network `SKAdNetwork` IDs into `Info.plist`
 
 ### Manual alternative
@@ -406,12 +407,44 @@ Configure your S2S callback URL in the
 
 ---
 
-## ⚠️ iOS integration paths
+## 📦 iOS: CocoaPods or Swift Package Manager
 
-CocoaPods is the primary, supported iOS integration path — it pulls the
-IronSource SDK via the podspec. Swift Package Manager is secondary; see
-`Package.swift` for details. Without the SDK the plugin still builds: all
-native SDK code is guarded and degrades to no-ops.
+Both paths pull the LevelPlay SDK: CocoaPods through the podspec, Swift Package
+Manager through `LevelPlay-Swift-Package`.
+
+### Swift Package Manager
+
+Each mediation adapter is a package trait named after its network key
+(`admob`, `unityads`, `meta`, …), and `usercentrics` adds the Usercentrics CMP.
+No trait is on by default. Enable the ones in `levelplay.networks` through
+Capacitor's SPM settings; traits need Swift tools 6.1 (Xcode 16.3 or later):
+
+```json
+{
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1",
+        "packageTraits": {
+          "capacitor-levelplay-ads": ["unityads", "pangle", "meta", "inmobi"]
+        }
+      }
+    }
+  }
+}
+```
+
+The `capacitor:sync:after` hook compares these traits with `levelplay.networks`
+and `consentProvider`, and fails the sync with the exact snippet to add when
+they differ. Not available under SPM: the `tencent` network and the `inmobi`
+consent provider, which ship no Swift package.
+
+Adapters are pinned to exact versions in `Package.swift`; disabled traits are
+not fetched.
+
+Capgo cloud builds (CLI 8.116.1) skip a plugin whose `CapApp-SPM` line carries
+`traits:`. Add `"packageOptions": { "capacitor-levelplay-ads": { "symlink": true } }`
+next to `packageTraits` so the plugin is uploaded from `ios/` instead.
 
 ## API
 
@@ -1102,7 +1135,9 @@ Vendor groups in "Vendor preferences", shown in this order.
 
 Construct a type with a set of properties K of type T
 
-<code>{ [P in K]: T; }</code>
+<code>{
+ [P in K]: T;
+ }</code>
 
 
 #### BannerPosition
