@@ -21,7 +21,7 @@ Ads can be served across every mediated demand source from a single, modular API
 
 | Component | Platform | Version |
 | :--- | :--- | :--- |
-| **LevelPlay Mediation SDK** | Android | `com.unity3d.ads-mediation:mediation-sdk:9.4.0` |
+| **LevelPlay Mediation SDK** | Android | `com.unity3d.ads-mediation:mediation-sdk:9.8.0` |
 | **IronSource SDK** | iOS | `IronSourceSDK` (CocoaPods) or `LevelPlay-Swift-Package` 9.8.0+ (Swift Package Manager) |
 
 ---
@@ -230,7 +230,7 @@ If you'd rather not run the hook, do the equivalent edits yourself:
 dependencies {
     implementation 'com.unity3d.ads-mediation:admob-adapter:5.9.0'
     implementation 'com.unity3d.ads-mediation:applovin-adapter:5.5.0'
-    implementation 'com.unity3d.ads-mediation:unityads-adapter:5.8.0'
+    implementation 'com.unity3d.ads-mediation:unityads-adapter:5.17.0'
     // …one per network from the supported list above
 }
 ```

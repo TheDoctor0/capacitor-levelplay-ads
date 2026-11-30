@@ -189,3 +189,7 @@
 -keep class com.google.gson.reflect.TypeToken
 -keep class * extends com.google.gson.reflect.TypeToken
 -keep public class * implements java.lang.reflect.Type
+
+# CMP SDKs are compileOnly: the app adds the one its consentProvider needs
+-dontwarn com.usercentrics.**
+-dontwarn com.inmobi.cmp.**
