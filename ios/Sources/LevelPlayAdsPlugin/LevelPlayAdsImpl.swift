@@ -22,6 +22,11 @@ import IronSource
     private var initialized = false
     private var initializing = false
 
+    /// Callers that arrived while a previous init was in flight. All get the
+    /// same outcome when the SDK reports back, so duplicate calls (WebView
+    /// reload, hot reload, parallel page loads) don't reject. Main queue only.
+    private var pendingInitCompletions: [(Bool, String?) -> Void] = []
+
     /// "usercentrics" → Usercentrics CMP (IAB TCF v2.3, default).
     /// "inmobi" → InMobi Choice CMP (IAB TCF v2.2).
     /// "custom" → plugin's built-in modal (boolean + TCF stub).
@@ -68,45 +73,54 @@ import IronSource
     public func initialize(appKey: String, userId: String?, isTesting: Bool,
                            completion: @escaping (Bool, String?) -> Void) {
 #if canImport(IronSource)
-        if initialized { completion(true, nil); return }
-        if initializing { completion(false, "LevelPlay is already initializing."); return }
-        initializing = true
-
-        let builder = LPMInitRequestBuilder(appKey: appKey)
-        if let userId = userId, !userId.isEmpty {
-            builder.withUserId(userId)
-        }
-        let request = builder.build()
-
-        // The integration test suite is gated behind a metadata flag that
-        // must be set *before* init — otherwise launchTestSuite() opens
-        // nothing.
-        if isTesting {
-            LevelPlay.setMetaDataWithKey("is_test_suite", value: "enable")
-        }
-
+        // Plugin calls arrive on Capacitor's background queue, the SDK reports
+        // back on its own: keep all init state on the main queue.
         DispatchQueue.main.async {
-            LevelPlay.initWith(request) { [weak self] _, error in
-                guard let self = self else { return }
-                self.initializing = false
-                if let error = error {
-                    completion(false, error.localizedDescription)
-                } else {
-                    self.initialized = true
-                    // Register the ILRD listener once init succeeds.
-                    if self.impressionDelegate == nil {
-                        let impr = ImpressionDelegate(owner: self)
-                        self.impressionDelegate = impr
-                        LevelPlay.add(impr)
-                    }
-                    completion(true, nil)
-                }
+            if self.initialized { completion(true, nil); return }
+            self.pendingInitCompletions.append(completion)
+            // Piggyback on the in-flight init instead of rejecting.
+            if self.initializing { return }
+            self.initializing = true
+
+            let builder = LPMInitRequestBuilder(appKey: appKey)
+            if let userId = userId, !userId.isEmpty {
+                builder.withUserId(userId)
+            }
+
+            // The integration test suite is gated behind a metadata flag that
+            // must be set *before* init — otherwise launchTestSuite() opens
+            // nothing.
+            if isTesting {
+                LevelPlay.setMetaDataWithKey("is_test_suite", value: "enable")
+            }
+
+            LevelPlay.initWith(builder.build()) { [weak self] _, error in
+                DispatchQueue.main.async { self?.finishInit(error: error) }
             }
         }
 #else
         completion(false, "IronSourceSDK is not available. Add the pod to your app.")
 #endif
     }
+
+#if canImport(IronSource)
+    private func finishInit(error: Error?) {
+        initializing = false
+        if error == nil {
+            initialized = true
+            // Register the ILRD listener once init succeeds.
+            if impressionDelegate == nil {
+                let impr = ImpressionDelegate(owner: self)
+                impressionDelegate = impr
+                LevelPlay.add(impr)
+            }
+        }
+
+        let completions = pendingInitCompletions
+        pendingInitCompletions = []
+        completions.forEach { $0(error == nil, error?.localizedDescription) }
+    }
+#endif
 
     public func setDynamicUserId(_ userId: String) {
 #if canImport(IronSource)
